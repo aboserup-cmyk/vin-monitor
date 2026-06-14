@@ -1,0 +1,30 @@
+name: Vin Pris Monitor
+
+on:
+  schedule:
+    # Kører hver dag kl. 08:00 dansk tid (06:00 UTC)
+    - cron: "0 6 * * *"
+  workflow_dispatch:  # Tillader manuel kørsel fra GitHub
+
+jobs:
+  check-prices:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Hent kode
+        uses: actions/checkout@v4
+
+      - name: Installer Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Installer afhængigheder
+        run: pip install requests beautifulsoup4
+
+      - name: Kør vin-monitor
+        env:
+          EMAIL_AFSENDER:    ${{ secrets.EMAIL_AFSENDER }}
+          EMAIL_MODTAGER:    ${{ secrets.EMAIL_MODTAGER }}
+          EMAIL_ADGANGSKODE: ${{ secrets.EMAIL_ADGANGSKODE }}
+        run: python monitor.py
